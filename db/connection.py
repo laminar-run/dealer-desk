@@ -16,6 +16,15 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def next_number(conn, table, column, prefix, base):
+    """Count-based next number, raised above the highest number in use if needed."""
+    count, highest = conn.execute(
+        f"SELECT COUNT(*), MAX(CAST(SUBSTR({column}, ?) AS INTEGER)) FROM {table}",
+        (len(prefix) + 1,),
+    ).fetchone()
+    return prefix + str(max(base + count, highest or 0) + 1)
+
+
 def init_db():
     with open(_SCHEMA, "r") as f:
         sql = f.read()
