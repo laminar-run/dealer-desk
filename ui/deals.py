@@ -8,7 +8,7 @@ from ui.widgets import (
 )
 from ui.constants import SALESPEOPLE, DEAL_TYPES, DEAL_STATUSES
 from ui.lookups import CustomerLookupDialog, VehicleLookupDialog
-from db.connection import get_connection
+from db.connection import get_connection, next_number
 
 
 def _chaos_event(event_type):
@@ -273,7 +273,7 @@ class DealFormDialog(tk.Toplevel):
                 (self._resolved_cid, self._resolved_vid, vals["date"], vals["salesperson"], vals["deal_type"],
                  price, vals["trade_in"], vals["status"], vals["notes"], self._row["id"]))
         else:
-            deal_no = "D" + str(8000 + (conn.execute("SELECT COUNT(*) FROM deals").fetchone()[0] + 1))
+            deal_no = next_number(conn, "deals", "deal_number", "D", 8000)
             conn.execute(
                 "INSERT INTO deals (deal_number,customer_id,vehicle_id,date,salesperson,deal_type,sale_price,trade_in,status,notes)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?)",

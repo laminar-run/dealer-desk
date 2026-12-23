@@ -10,7 +10,7 @@ from ui.widgets import (
 )
 from ui.constants import RO_TYPES, RO_STATUSES, ADVISORS
 from ui.lookups import CustomerLookupDialog, VehicleLookupDialog
-from db.connection import get_connection
+from db.connection import get_connection, next_number
 
 
 def _chaos_event(event_type):
@@ -394,7 +394,7 @@ class RepairOrderFormDialog(tk.Toplevel):
                  vals["status"], vals["concern"], vals["cause"], vals["correction"], vals["recommendations"],
                  self._row["id"]))
         else:
-            ro_number = "RO" + str(50000 + (conn.execute("SELECT COUNT(*) FROM repair_orders").fetchone()[0] + 1))
+            ro_number = next_number(conn, "repair_orders", "ro_number", "RO", 50000)
             conn.execute(
                 "INSERT INTO repair_orders (ro_number,customer_id,vehicle_id,date,type,advisor,mileage,status,concern,cause,correction,recommendations)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
